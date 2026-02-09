@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCTIC - حاسبة عروض الأسعار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066cc;
+            --primary-dark: #004d99;
+            --secondary: #00a8e8;
+            --accent: #00d4ff;
+            --dark: #0a1628;
+            --light: #f0f8ff;
+            --white: #ffffff;
+            --success: #00c853;
+            --warning: #ffd600;
+            --danger: #ff1744;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, #1a3a5c 100%);
+            min-height: 100vh;
+            color: var(--white);
+        }
+
+        /* Header */
+        .header {
+            background: rgba(0, 102, 204, 0.15);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Admin Toggle */
+        .admin-toggle {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .admin-toggle:hover {
+            background: var(--primary);
+        }
+
+        /* Main Content */
+        .main {
+            margin-top: 100px;
+            padding: 2rem;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--white), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.8);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Calculator Container */
+        .calculator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 968px) {
+            .calculator-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title .icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            background: rgba(0,0,0,0.2);
+            color: var(--white);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(0,0,0,0.3);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* Unit Cards */
+        .unit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .unit-card {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .unit-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .unit-card.selected {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: var(--accent);
+        }
+
+        .unit-card .hp {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .unit-card .price {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        /* Result Section */
+        .result-box {
+            background: linear-gradient(135deg, rgba(0,200,83,0.2), rgba(0,200,83,0.05));
+            border: 2px solid var(--success);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+            text-align: center;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-price {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--success);
+            margin: 1rem 0;
+        }
+
+        .result-details {
+            text-align: right;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,102,204,0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #00e676);
+            color: var(--white);
+            margin-top: 1rem;
+        }
+
+        /* File Upload */
+        .upload-area {
+            border: 3px dashed rgba(255,255,255,0.2);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(0,168,232,0.05);
+        }
+
+        .upload-area.has-files {
+            border-color: var(--success);
+            background: rgba(0,200,83,0.05);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .file-list {
+            margin-top: 1rem;
+            text-align: right;
+        }
+
+        .file-item {
+            background: rgba(255,255,255,0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            margin: 0.5rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10,22,40,0.98);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .admin-panel.show {
+            display: block;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .admin-title {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .close-admin {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .price-item {
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .price-item label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .price-item input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            background: rgba(0,0,0,0.3);
+            color: white;
+            font-family: inherit;
+        }
+
+        .save-prices {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: block;
+            margin: 2rem auto;
+        }
+
+        /* Contact Form */
+        .contact-form {
+            margin-top: 2rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--success);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 3000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6);
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <a href="#" class="logo">
+                <div class="logo-icon">❄️</div>
+                ARCTIC
+            </a>
+            <ul class="nav-links">
+                <li><a href="#calculator">الحاسبة</a></li>
+                <li><a href="#contact">تواصل معنا</a></li>
+            </ul>
+            <button class="admin-toggle" onclick="toggleAdmin()">⚙️ إعدادات الأسعار</button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Hero -->
+        <section class="hero">
+            <h1>حاسبة عروض أسعار التكييف</h1>
+            <p>احسب تكلفة مشروعك التكييف بشكل فوري واحصل على عرض سعر مفصل خلال دقائق</p>
+        </section>
+
+        <!-- Calculator -->
+        <div class="calculator-container" id="calculator">
+            <!-- Input Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">🧮</span>
+                    بيانات المشروع
+                </h2>
+
+                <div class="form-group">
+                    <label class="form-label">نوع المشروع</label>
+                    <select class="form-select" id="projectType">
+                        <option value="residential">سكني</option>
+                        <option value="commercial">تجاري</option>
+                        <option value="industrial">صناعي</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">مساحة المكان (متر مربع)</label>
+                    <input type="number" class="form-input" id="area" placeholder="مثال: 100" min="10">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">اختر نوع الوحدات المقترحة</label>
+                    <div class="unit-grid" id="unitGrid">
+                        <!-- Units will be generated by JS -->
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">طول التمديدات (متر)</label>
+                    <input type="number" class="form-input" id="piping" placeholder="مثال: 30" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">عدد أيام العمل المتوقعة</label>
+                    <input type="number" class="form-input" id="days" placeholder="مثال: 3" min="1" value="3">
+                </div>
+
+                <button class="btn btn-primary" onclick="calculatePrice()">
+                    <span>🎯</span>
+                    احسب التكلفة
+                </button>
+
+                <!-- Result Box -->
+                <div class="result-box" id="resultBox">
+                    <h3>التكلفة التقديرية</h3>
+                    <div class="result-price" id="totalPrice">0 ريال</div>
+                    <div class="result-details" id="resultDetails"></div>
+                    <button class="btn btn-success" onclick="showContactForm()">
+                        <span>📋</span>
+                        اطلب عرض سعر رسمي
+                    </button>
+                </div>
+            </div>
+
+            <!-- Upload Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="icon">📎</span>
+                    رفع المخططات
+                </h2>
+                <p style="margin-bottom: 1rem; opacity: 0.8;">
+                    هل لديك مخططات للمشروع؟ ارفعها هنا للحصول على عرض أكثر دقة
+                </p>
+
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📁</div>
+                    <h3>اسحب الملفات هنا أو اضغط للاختيار</h3>
+                    <p style="opacity: 0.6; margin-top: 0.5rem;">
+                        PDF, JPG, PNG (الحد الأقصى 10 ميجابايت لكل ملف)
+                    </p>
+                    <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png" style="display: none;" onchange="handleFiles(this.files)">
+                </div>
+
+                <div class="file-list" id="fileList"></div>
+
+                <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <h3 style="margin-bottom: 1rem; color: var(--accent);">💡 نصائح</h3>
+                    <ul style="list-style: none; line-height: 2;">
+                        <li>• مساحة 100م² تحتاج تقريباً 3 أطنان تبريد</li>
+                        <li•> كل حصان يبرد حوالي 12-15 متر مربع</li>
+                        <li>• التمديدات القياسية 3-5 أمتار لكل وحدة</li>
+                        <li>• الأسعار تشمل التركيب والتشغيل</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Form Section -->
+        <div class="card" id="contactForm" style="display: none; margin-top: 2rem;">
+            <h2 class="card-title">
+                <span class="icon">📧</span>
+                طلب عرض سعر رسمي
+            </h2>
+            <form class="contact-form" onsubmit="submitQuote(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">الاسم الكامل *</label>
+                        <input type="text" class="form-input" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">رقم الجوال *</label>
+                        <input type="tel" class="form-input" name="phone" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-input" name="email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">المدينة *</label>
+                        <input type="text" class="form-input" name="city" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">تفاصيل إضافية عن المشروع</label>
+                    <textarea class="form-input" name="details" rows="4" placeholder="أي ملاحظات خاصة بالمشروع..."></textarea>
+                </div>
+
+                <!-- Hidden fields for quote data -->
+                <input type="hidden" name="quoteAmount" id="quoteAmount">
+                <input type="hidden" name="quoteDetails" id="quoteDetails">
+
+                <button type="submit" class="btn btn-success">
+                    <span>📨</span>
+                    إرسال طلب العرض
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h2 class="admin-title">⚙️ إعدادات أسعار الوحدات</h2>
+            <button class="close-admin" onclick="toggleAdmin()">إغلاق</button>
+        </div>
+
+        <h3 style="margin-bottom: 1rem; color: var(--white);">💰 أسعار الوحدات (ريال)</h3>
+        <div class="price-grid">
+            <div class="price-item">
+                <label>وحدة 1.5 حصان</label>
+                <input type="number" id="price_1_5" value="2500">
+            </div>
+            <div class="price-item">
+                <label>وحدة 2.0 حصان</label>
+                <input type="number" id="price_2_0" value="3200">
+            </div>
+            <div class="price-item">
+                <label>وحدة 2.25 حصان</label>
+                <input type="number" id="price_2_25" value="3500">
+            </div>
+            <div class="price-item">
+                <label>وحدة 3.0 حصان</label>
+                <input type="number" id="price_3_0" value="4500">
+            </div>
+            <div class="price-item">
+                <label>وحدة 4.0 حصان</label>
+                <input type="number" id="price_4_0" value="5800">
+            </div>
+            <div class="price-item">
+                <label>وحدة 5.0 حصان</label>
+                <input type="number" id="price_5_0" value="7200">
+            </div>
+        </div>
+
+        <h3 style="margin-bottom: 1rem; color: var(--white);">🔧 أسعار التركيب والتمديدات (ريال)</h3>
+        <div class="price-grid">
+            <div class="price-item">
+                <label>سعر متر التمديد النحاسي</label>
+                <input type="number" id="price_piping" value="120">
+            </div>
+            <div class="price-item">
+                <label>سعر متر العازل</label>
+                <input type="number" id="price_insulation" value="25">
+            </div>
+            <div class="price-item">
+                <label>أجور الفني يومياً</label>
+                <input type="number" id="price_labor" value="400">
+            </div>
+            <div class="price-item">
+                <label>عدد الفنيين المطلوبين</label>
+                <input type="number" id="workers_count" value="2">
+            </div>
+        </div>
+
+        <button class="save-prices" onclick="savePrices()">
+            💾 حفظ الأسعار
+        </button>
+
+        <p style="text-align: center; opacity: 0.6; margin-top: 1rem;">
+            سيتم حفظ الأسعار في متصفحك وسيستخدمها الحاسبة في الحسابات القادمة
+        </p>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2025 ARCTIC - جميع الحقوق محفوظة</p>
+        <p style="margin-top: 0.5rem;">
+            للتواصل: <a href="mailto:Arctichvaccool@gmail.com">Arctichvaccool@gmail.com</a>
+        </p>
+    </footer>
+
+    <script>
+        // Default prices
+        let prices = {
+            units: {
+                '1.5': 2500,
+                '2.0': 3200,
+                '2.25': 3500,
+                '3.0': 4500,
+                '4.0': 5800,
+                '5.0': 7200
+            },
+            piping: 120,
+            insulation: 25,
+            labor: 400,
+            workers: 2
+        };
+
+        let selectedUnit = null;
+        let uploadedFiles = [];
+
+        // Load prices from localStorage
+        function loadPrices() {
+            const saved = localStorage.getItem('arctic_prices');
+            if (saved) {
+                prices = JSON.parse(saved);
+                updateAdminInputs();
+            }
+            generateUnitCards();
+        }
+
+        // Save prices to localStorage
+        function savePrices() {
+            prices.units['1.5'] = parseInt(document.getElementById('price_1_5').value) || 2500;
+            prices.units['2.0'] = parseInt(document.getElementById('price_2_0').value) || 3200;
+            prices.units['2.25'] = parseInt(document.getElementById('price_2_25').value) || 3500;
+            prices.units['3.0'] = parseInt(document.getElementById('price_3_0').value) || 4500;
+            prices.units['4.0'] = parseInt(document.getElementById('price_4_0').value) || 5800;
+            prices.units['5.0'] = parseInt(document.getElementById('price_5_0').value) || 7200;
+            prices.piping = parseInt(document.getElementById('price_piping').value) || 120;
+            prices.insulation = parseInt(document.getElementById('price_insulation').value) || 25;
+            prices.labor = parseInt(document.getElementById('price_labor').value) || 400;
+            prices.workers = parseInt(document.getElementById('workers_count').value) || 2;
+
+            localStorage.setItem('arctic_prices', JSON.stringify(prices));
+            generateUnitCards();
+            showToast('✅ تم حفظ الأسعار بنجاح');
+            toggleAdmin();
+        }
+
+        // Update admin panel inputs
+        function updateAdminInputs() {
+            document.getElementById('price_1_5').value = prices.units['1.5'];
+            document.getElementById('price_2_0').value = prices.units['2.0'];
+            document.getElementById('price_2_25').value = prices.units['2.25'];
+            document.getElementById('price_3_0').value = prices.units['3.0'];
+            document.getElementById('price_4_0').value = prices.units['4.0'];
+            document.getElementById('price_5_0').value = prices.units['5.0'];
+            document.getElementById('price_piping').value = prices.piping;
+            document.getElementById('price_insulation').value = prices.insulation;
+            document.getElementById('price_labor').value = prices.labor;
+            document.getElementById('workers_count').value = prices.workers;
+        }
+
+        // Generate unit cards
+        function generateUnitCards() {
+            const grid = document.getElementById('unitGrid');
+            grid.innerHTML = '';
+
+            Object.entries(prices.units).forEach(([hp, price]) => {
+                const card = document.createElement('div');
+                card.className = 'unit-card';
+                card.onclick = () => selectUnit(hp, card);
+                card.innerHTML = `
+                    <div class="hp">${hp} حصان</div>
+                    <div class="price">${price.toLocaleString()} ريال</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Select unit
+        function selectUnit(hp, card) {
+            document.querySelectorAll('.unit-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedUnit = hp;
+        }
+
+        // Calculate price
+        function calculatePrice() {
+            const area = parseFloat(document.getElementById('area').value) || 0;
+            const piping = parseFloat(document.getElementById('piping').value) || 0;
+            const days = parseInt(document.getElementById('days').value) || 3;
+
+            if (!area || !selectedUnit) {
+                showToast('⚠️ يرجى إدخال المساحة واختيار نوع الوحدة');
+                return;
+            }
+
+            // Calculate number of units needed (1 HP per 12-15 sqm)
+            const coolingNeeded = area / 13; // tons
+            const hpNeeded = coolingNeeded * 1.2; // convert to HP with factor
+            const unitCapacity = parseFloat(selectedUnit);
+            const numUnits = Math.ceil(hpNeeded / unitCapacity);
+
+            // Calculate costs
+            const unitsCost = numUnits * prices.units[selectedUnit];
+            const pipingCost = piping * prices.piping;
+            const insulationCost = piping * prices.insulation;
+            const laborCost = days * prices.labor * prices.workers;
+            const materialsCost = pipingCost + insulationCost + (unitsCost * 0.1); // 10% for extras
+
+            const total = unitsCost + pipingCost + insulationCost + laborCost + materialsCost;
+
+            // Show result
+            const resultBox = document.getElementById('resultBox');
+            const totalPrice = document.getElementById('totalPrice');
+            const details = document.getElementById('resultDetails');
+
+            totalPrice.textContent = total.toLocaleString() + ' ريال';
+
+            details.innerHTML = `
+                <div class="detail-row">
+                    <span>عدد الوحدات المطلوبة:</span>
+                    <span>${numUnits} وحدة (${selectedUnit} حصان)</span>
+                </div>
+                <div class="detail-row">
+                    <span>تكلفة الوحدات:</span>
+                    <span>${unitsCost.toLocaleString()} ريال</span>
+                </div>
+                <div class="detail-row">
+                    <span>تمديدات (${piping}م):</span>
+                    <span>${pipingCost.toLocaleString()} ريال</span>
+                </div>
+                <div class="detail-row">
+                    <span>عوازل:</span>
+                    <span>${insulationCost.toLocaleString()} ريال</span>
+                </div>
+                <div class="detail-row">
+                    <span>أجور العمالة (${days} أيام):</span>
+                    <span>${laborCost.toLocaleString()} ريال</span>
+                </div>
+                <div class="detail-row">
+                    <span>مواد إضافية:</span>
+                    <span>${materialsCost.toLocaleString()} ريال</span>
+                </div>
+                <div class="detail-row" style="font-weight: 700; color: var(--accent); margin-top: 0.5rem; padding-top: 0.5rem; border-top: 2px solid var(--accent);">
+                    <span>الإجمالي التقديري:</span>
+                    <span>${total.toLocaleString()} ريال</span>
+                </div>
+            `;
+
+            resultBox.classList.add('show');
+
+            // Store for contact form
+            document.getElementById('quoteAmount').value = total;
+            document.getElementById('quoteDetails').value = JSON.stringify({
+                units: numUnits,
+                unitType: selectedUnit,
+                area: area,
+                piping: piping,
+                days: days,
+                breakdown: {
+                    units: unitsCost,
+                    piping: pipingCost,
+                    insulation: insulationCost,
+                    labor: laborCost,
+                    materials: materialsCost
+                }
+            });
+
+            // Scroll to result
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Handle file upload
+        function handleFiles(files) {
+            uploadedFiles = Array.from(files);
+            const fileList = document.getElementById('fileList');
+            const uploadArea = document.getElementById('uploadArea');
+
+            if (uploadedFiles.length > 0) {
+                uploadArea.classList.add('has-files');
+                fileList.innerHTML = uploadedFiles.map((file, index) => `
+                    <div class="file-item">
+                        <span>📄 ${file.name}</span>
+                        <span style="cursor: pointer; color: var(--danger);" onclick="removeFile(${index})">✕</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            handleFiles(uploadedFiles);
+            if (uploadedFiles.length === 0) {
+                document.getElementById('uploadArea').classList.remove('has-files');
+                document.getElementById('fileList').innerHTML = '';
+            }
+        }
+
+        // Show contact form
+        function showContactForm() {
+            document.getElementById('contactForm').style.display = 'block';
+            document.getElementById('contactForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Submit quote
+        function submitQuote(e) {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            // Here you would normally send to server
+            // For now, we'll create a mailto link with all details
+
+            const quoteInfo = JSON.parse(data.quoteDetails || '{}');
+
+            const emailBody = `
+طلب عرض سعر جديد من موقع ARCTIC
+
+━━━━━━━━━━━━━━━━━━━━
+👤 بيانات العميل:
+━━━━━━━━━━━━━━━━━━━━
+الاسم: ${data.name}
+الجوال: ${data.phone}
+البريد: ${data.email || 'غير مدخل'}
+المدينة: ${data.city}
+
+━━━━━━━━━━━━━━━━━━━━
+🏗️ تفاصيل المشروع:
+━━━━━━━━━━━━━━━━━━━━
+مساحة المكان: ${quoteInfo.area} م²
+نوع الوحدات: ${quoteInfo.unitType} حصان
+عدد الوحدات: ${quoteInfo.units}
+طول التمديدات: ${quoteInfo.piping} م
+مدة العمل: ${quoteInfo.days} أيام
+
+━━━━━━━━━━━━━━━━━━━━
+💰 تفاصيل التكلفة:
+━━━━━━━━━━━━━━━━━━━━
+تكلفة الوحدات: ${quoteInfo.breakdown?.units?.toLocaleString()} ريال
+التمديدات: ${quoteInfo.breakdown?.piping?.toLocaleString()} ريال
+العوازل: ${quoteInfo.breakdown?.insulation?.toLocaleString()} ريال
+العمالة: ${quoteInfo.breakdown?.labor?.toLocaleString()} ريال
+مواد إضافية: ${quoteInfo.breakdown?.materials?.toLocaleString()} ريال
+
+الإجمالي: ${parseInt(data.quoteAmount).toLocaleString()} ريال
+
+━━━━━━━━━━━━━━━━━━━━
+📝 ملاحظات إضافية:
+━━━━━━━━━━━━━━━━━━━━
+${data.details || 'لا توجد ملاحظات'}
+
+━━━━━━━━━━━━━━━━━━━━
+📎 الملفات المرفقة: ${uploadedFiles.length > 0 ? uploadedFiles.map(f => f.name).join(', ') : 'لا توجد ملفات'}
+━━━━━━━━━━━━━━━━━━━━
+            `.trim();
+
+            // Create mailto link
+            const mailtoLink = `mailto:Arctichvaccool@gmail.com?subject=طلب عرض سعر - ${data.name}&body=${encodeURIComponent(emailBody)}`;
+
+            window.open(mailtoLink, '_blank');
+
+            showToast('✅ تم فتح بريدك الإلكتروني لإرسال الطلب');
+
+            // Reset form
+            e.target.reset();
+            document.getElementById('contactForm').style.display = 'none';
+            document.getElementById('resultBox').classList.remove('show');
+        }
+
+        // Toggle admin panel
+        function toggleAdmin() {
+            document.getElementById('adminPanel').classList.toggle('show');
+        }
+
+        // Show toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadPrices);
+
+        // Drag and drop
+        const uploadArea = document.getElementById('uploadArea');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--accent)';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = 'rgba(255,255,255,0.2)';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(255,255,255,0.2)';
+            handleFiles(e.dataTransfer.files);
+        });
+    </script>
+</body>
+</html>
